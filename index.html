@@ -518,12 +518,16 @@ async function analyzeResume() {
       throw new Error("The server returned an empty AI response.");
     }
 
-    const jsonMatch = data.result.match(/\\{[\\s\\S]*\\}/);
-    if (!jsonMatch) {
-      throw new Error("The AI did not return valid JSON. Please try again.");
-    }
+    // The backend already validates Gemini's JSON and returns it as a string.
+    // Parse that JSON directly instead of using a regex.
+    let analysis;
 
-    const analysis = JSON.parse(jsonMatch[0]);
+    try {
+      analysis = JSON.parse(data.result);
+    } catch (parseError) {
+      console.error("Invalid JSON received from backend:", data.result);
+      throw new Error("The backend returned invalid JSON. Please check the API response.");
+    }
 
     if (
       typeof analysis.ats_score !== "number" ||
